@@ -137,12 +137,15 @@ textarea.lined{display:block;width:100%;border:0;resize:vertical;outline-offset:
 .rollband h2{color:#fff3e6}
 .rollband .hint{color:#cfe0d4}
 .rgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+#paper.cap{width:1100px}
+#paper.cap .slots{grid-template-columns:repeat(5,minmax(0,1fr))}
 #paper{background:#fffaf0;color:var(--ink);border-radius:12px;padding:clamp(16px,2.5vw,28px);position:relative;overflow:hidden}
 #paper .ptitle{text-align:center;font-family:'Gaegu';font-weight:700;font-size:clamp(30px,4vw,46px);color:var(--wine);line-height:1.1;margin:4px 0 2px}
 #paper .psub{text-align:center;color:var(--soft);font-size:15px;margin-bottom:14px}
 .slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .slot{aspect-ratio:1/1.05;border-radius:14px;border:2px dashed #d9c6b0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;text-align:center;color:#b8a48f;font-size:13px;position:relative;overflow:hidden}
-.slot.full{border:0;color:var(--ink);justify-content:flex-start;padding:30px 8px 8px}
+.slot.full{border:0;color:var(--ink);justify-content:flex-start;padding:30px 8px 8px;overflow:visible;height:auto}
+.slot.full .msg{overflow:visible;flex:1 0 auto}
 .slot .ico{position:absolute;top:4px;left:50%;transform:translateX(-50%);width:28px;height:28px}
 .slot .msg{font-size:clamp(13px,1.35vw,17px);line-height:1.25;overflow:hidden;overflow-wrap:anywhere;flex:1}
 .slot .who{font-family:'Gaegu';font-weight:700;font-size:15px;margin-top:2px}
@@ -498,6 +501,11 @@ function syncForm(){const id=Number($('f-name').value),r=rolling[id];
  else $('f-status').textContent='';
  document.querySelectorAll('#slots .slot').forEach(x=>x.classList.toggle('mine',!!id&&x.dataset.id==id));}
 $('f-name').addEventListener('change',()=>{if(!rolling[$('f-name').value])$('f-msg').value='';syncForm()});
+function fitMsgs(){document.querySelectorAll('#slots .slot.full').forEach(sl=>{const m=sl.querySelector('.msg');m.style.fontSize='';m.style.lineHeight='';
+ const goal=sl.offsetWidth*1.05+1;let f=parseFloat(getComputedStyle(m).fontSize);
+ while(sl.offsetHeight>goal&&f>11){f-=0.5;m.style.fontSize=f+'px';m.style.lineHeight='1.18'}})}
+addEventListener('resize',()=>{clearTimeout(window._fit);window._fit=setTimeout(fitMsgs,150)});
+addEventListener('beforeprint',fitMsgs);addEventListener('afterprint',fitMsgs);
 function renderRolling(){
  const t=Math.max(CLASS_SIZE,students.length);const list=[...students];while(list.length<t)list.push({id:-list.length,name:'',font:'Gaegu'});
  const n=students.filter(s=>rolling[s.id]).length;
@@ -506,6 +514,7 @@ function renderRolling(){
   if(!r)return `<div class="slot">${s.name?esc(s.name):'&nbsp;'}<br>자리</div>`;
   const c=COLORS.includes(r.color)?r.color:COLORS[0];
   return `<div class="slot full" data-id="${s.id}" title="눌러서 고치기" style="background:${TINT[c]}"><span class="ico" style="color:${c}">${DECOS[r.deco]||DECOS.ornament}</span><button class="x" type="button" data-x="${s.id}" aria-label="지우기">✕</button><div class="msg" style="font-family:'${s.font}',cursive">${esc(r.message)}</div><div class="who" style="color:${c}">${esc(s.name)}</div></div>`}).join('');
+ requestAnimationFrame(fitMsgs);document.fonts&&document.fonts.ready.then(fitMsgs);
  const me=Number($('f-name').value);document.querySelectorAll('#slots .slot').forEach(x=>x.classList.toggle('mine',!!me&&x.dataset.id==me));
 }
 $('f-send').addEventListener('click',async()=>{
@@ -531,7 +540,7 @@ $('slots').addEventListener('click',e=>{const x=e.target.closest('[data-x]');
 $('dl').addEventListener('click',async()=>{
  if(!window.html2canvas)return toast('이미지 도구를 불러오지 못했어요. 인쇄하기를 이용해 주세요');
  toast('이미지를 만드는 중…');
- try{await document.fonts.ready;const c=await html2canvas($('paper'),{scale:2,backgroundColor:'#fffaf0'});
+ try{await document.fonts.ready;const P=$('paper');P.classList.add('cap');fitMsgs();const c=await html2canvas(P,{scale:2,backgroundColor:'#fffaf0',windowWidth:1400});P.classList.remove('cap');fitMsgs();
   const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='한우반_롤링페이퍼.png';document.body.appendChild(a);a.click();a.remove();
  }catch(e){toast('내려받지 못했어요. 인쇄하기에서 PDF로 저장해 주세요')}
 });
