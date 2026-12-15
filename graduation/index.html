@@ -394,7 +394,9 @@ const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:
 
 /* 눈, 디데이 */
 $('snow').innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${(i*37)%100}%;animation-duration:${8+(i%7)*2}s;animation-delay:-${(i*13)%15}s;transform:scale(${.5+(i%4)/4})"></i>`).join('');
-{const t=new Date();t.setHours(0,0,0,0);const d=Math.round((GRAD-t)/864e5);$('dday').textContent=d>0?`졸업식까지 D-${d}`:d===0?'오늘은 졸업식!':'졸업을 축하해요'}
+const ddayTick=()=>{const k=new Date(Date.now()+9*36e5);const today=Date.UTC(k.getUTCFullYear(),k.getUTCMonth(),k.getUTCDate());const d=Math.round((Date.UTC(2026,11,23)-today)/864e5);
+ $('dday').textContent=d>0?`졸업식까지 D-${d}`:d===0?'D-Day! 오늘은 졸업식이에요':'졸업을 진심으로 축하해요'};
+ddayTick();setInterval(ddayTick,6e4);
 
 let sb=null;try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){}
 let students=[],replies={},rolling={},letters={},locked=false,teacherPw=null;
