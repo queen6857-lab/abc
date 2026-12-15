@@ -27,6 +27,23 @@ nav .brand{font-family:'Gaegu';font-weight:700;font-size:22px;margin-right:auto;
 nav a.tab{color:#fff3e6;text-decoration:none;padding:8px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
 nav a.tab[aria-current=page]{background:var(--gold);color:var(--wine2);font-weight:700}
 
+/* 갤러리 */
+.galband{background:#fbf3e8}
+.gmonth{font-family:'Gaegu';font-size:28px;color:var(--pine);margin:28px 0 10px;display:flex;align-items:center;gap:10px}
+.gmonth::after{content:"";flex:1;border-top:2px dashed var(--line)}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px}
+.pol{background:#fff;padding:10px 10px 6px;border-radius:4px;box-shadow:0 6px 16px rgba(60,30,20,.14);border:0;text-align:left;transition:transform .2s;transform:rotate(var(--r,0deg))}
+.pol:hover,.pol:focus-visible{transform:rotate(0) scale(1.03)}
+.pol img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:2px;background:#eee}
+.pol .cap{font-family:'Nanum Pen Script';font-size:22px;line-height:1.2;padding:8px 2px 2px;color:var(--ink)}
+.pol .dt{font-size:13px;color:var(--soft)}
+#dlg-photo{max-width:min(1100px,96vw);padding:12px;border:0;border-radius:10px;background:#fff}
+#dlg-photo::backdrop{background:rgba(30,10,10,.8)}
+#dlg-photo img{display:block;max-width:100%;max-height:78vh;margin:auto;border-radius:4px}
+#dlg-photo .row{display:flex;align-items:center;gap:8px;margin-top:8px}
+#dlg-photo .row .cap{flex:1;text-align:center;font-family:'Nanum Pen Script';font-size:26px}
+#dlg-photo button{min-width:44px;min-height:44px;border:0;border-radius:999px;background:var(--wine);color:#fff;font-size:20px}
+
 /* 첫 화면 */
 .hero{background:radial-gradient(120% 90% at 70% 100%,#a8323f 0%,var(--wine) 45%,var(--wine2) 100%);color:#fff3e6;position:relative;overflow:hidden}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;position:relative;z-index:1}
@@ -163,6 +180,7 @@ body.teacher .del{display:inline-flex}
  <a class="tab" href="#letter">내 편지</a>
  <a class="tab" href="#share">편지 나눔</a>
  <a class="tab" href="#rolling">선생님께 롤링페이퍼</a>
+<a class="tab" href="#gallery">우리반 추억</a>
 </div></nav>
 
 <header class="band hero view" id="v-home">
@@ -175,6 +193,7 @@ body.teacher .del{display:inline-flex}
    <div class="go">
     <a class="btn" href="#letter">내 편지 열기</a>
     <a class="btn alt" href="#rolling">롤링페이퍼 쓰기</a>
+    <a class="btn alt" href="#gallery">추억 사진 보기</a>
    </div>
   </div>
   <div class="scene">
@@ -259,7 +278,7 @@ body.teacher .del{display:inline-flex}
   <div class="rgrid">
    <div>
     <div id="paper">
-     <div class="ptitle">사랑하는 선생님께</div>
+     <div class="ptitle">송채영 선생님께</div>
      <div class="psub">2026 정발초등학교 6학년 한우반 · 졸업을 앞두고</div>
      <div class="slots" id="slots"></div>
     </div>
@@ -281,6 +300,15 @@ body.teacher .del{display:inline-flex}
  </div>
 </section>
 
+<!-- 갤러리 -->
+<section class="band view galband" id="v-gallery" hidden>
+ <div class="wrap">
+  <h2>한우반 추억 사진첩</h2>
+  <p class="hint">3월 첫 만남부터 12월 한마당까지, 함께 보낸 한 해를 사진으로 돌아봐요. 사진을 누르면 크게 보여요.</p>
+  <div id="galx"></div>
+ </div>
+</section>
+
 <footer class="band">
  <div class="wrap">
   <span class="hand" style="font-size:22px">2026 한우반, 졸업을 진심으로 축하해요</span>
@@ -292,6 +320,7 @@ body.teacher .del{display:inline-flex}
  </div>
 </footer>
 
+<dialog id="dlg-photo" aria-label="사진 크게 보기"><img id="ph-img" alt=""><div class="row"><button type="button" id="ph-prev" aria-label="이전 사진">‹</button><div class="cap" id="ph-cap"></div><button type="button" id="ph-next" aria-label="다음 사진">›</button><button type="button" id="ph-x" aria-label="닫기">✕</button></div></dialog>
 <dialog id="dlg-read"><h3 id="d-name"></h3>
  <div class="pair"><article class="sheet"><div class="head">8월의 내가 → 졸업하는 나에게</div><div class="lined" id="d-orig"></div></article>
  <article class="sheet"><div class="head">졸업한 내가 → 8월의 나에게</div><div class="lined" id="d-reply"></div></article></div>
@@ -340,7 +369,7 @@ let students=[],replies={},rolling={},letters={},locked=false,teacherPw=null;
 let cur=null,font=FONTS[0][0],deco='ornament',color=COLORS[0];
 
 /* 라우팅 */
-const views=['home','letter','share','rolling'];
+const views=['home','letter','share','rolling','gallery'];
 const route=()=>{
  const h=location.hash.slice(1);const v=views.includes(h)?h:'home';
  views.forEach(x=>$('v-'+x).hidden=x!==v);
@@ -478,6 +507,22 @@ $('t-backup').addEventListener('click',()=>{
  const out={exported:new Date().toString(),students,replies:Object.values(replies),rolling:Object.values(rolling)};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));a.download='한우반_졸업편지_백업.json';document.body.appendChild(a);a.click();a.remove();
 });
+
+/* 갤러리 */
+const GAL=[{"f": "p01", "m": 3, "d": 3, "c": "첫 만남, 3월의 한우반", "w": 560, "h": 420}, {"f": "p02", "m": 3, "d": 25, "c": "둥글게 모여 나눈 이야기", "w": 560, "h": 420}, {"f": "p03", "m": 4, "d": 8, "c": "머리를 맞댄 모둠 활동", "w": 560, "h": 420}, {"f": "p04", "m": 4, "d": 16, "c": "배움공책을 함께 보며", "w": 560, "h": 420}, {"f": "p05", "m": 4, "d": 30, "c": "체육대회, 텐트 아래 응원단", "w": 560, "h": 420}, {"f": "p06", "m": 4, "d": 30, "c": "체육대회 폴라로이드", "w": 560, "h": 420}, {"f": "p07", "m": 5, "d": 20, "c": "우리가 그린 노을", "w": 560, "h": 420}, {"f": "p08", "m": 5, "d": 29, "c": "동아리 계획 세우기", "w": 560, "h": 420}, {"f": "p09", "m": 6, "d": 5, "c": "태블릿으로 함께 탐구", "w": 560, "h": 420}, {"f": "p10", "m": 6, "d": 15, "c": "촬영 스튜디오 체험", "w": 560, "h": 420}, {"f": "p11", "m": 6, "d": 17, "c": "우쿨렐레 합주", "w": 560, "h": 420}, {"f": "p12", "m": 6, "d": 23, "c": "희귀동물 전문가와의 만남", "w": 560, "h": 420}, {"f": "p13", "m": 7, "d": 10, "c": "우리 모둠 발표", "w": 560, "h": 420}, {"f": "p14", "m": 7, "d": 23, "c": "송채영 선생님 생일 파티", "w": 560, "h": 420}, {"f": "p15", "m": 8, "d": 12, "c": "종이 건축 모형 만들기", "w": 560, "h": 420}, {"f": "p16", "m": 8, "d": 19, "c": "교실 속 공놀이", "w": 560, "h": 420}, {"f": "p17", "m": 9, "d": 21, "c": "가을 공원에서 단체 사진", "w": 560, "h": 420}, {"f": "p18", "m": 10, "d": 14, "c": "무대 위의 노래", "w": 420, "h": 560}, {"f": "p19", "m": 12, "d": 10, "c": "꿈누리 한마당", "w": 560, "h": 420}, {"f": "p20", "m": 12, "d": 10, "c": "첼로 연주", "w": 560, "h": 420}];
+(()=>{const box=$('galx');let m=0,grid,idx=0;
+ GAL.forEach((p,i)=>{if(p.m!==m){m=p.m;const h=document.createElement('h3');h.className='gmonth';h.textContent=m+'월';box.append(h);grid=document.createElement('div');grid.className='ggrid';box.append(grid)}
+  const b=document.createElement('button');b.type='button';b.className='pol';b.style.setProperty('--r',((i*37)%7-3)*0.6+'deg');
+  b.innerHTML='<img loading="lazy" decoding="async" src="gallery/t'+p.f.slice(1)+'.jpg" width="'+p.w+'" height="'+p.h+'" alt=""><div class="cap"></div><div class="dt"></div>';
+  b.querySelector('img').alt=p.c;b.querySelector('.cap').textContent=p.c;b.querySelector('.dt').textContent='2026. '+p.m+'. '+p.d+'.';
+  b.onclick=()=>open_(i);grid.append(b)});
+ const d=$('dlg-photo');
+ const show=i=>{idx=(i+GAL.length)%GAL.length;const p=GAL[idx];$('ph-img').src='gallery/'+p.f+'.jpg';$('ph-img').alt=p.c;$('ph-cap').textContent=p.c+' · '+p.m+'월 '+p.d+'일 ('+(idx+1)+'/'+GAL.length+')'};
+ const open_=i=>{show(i);d.showModal()};
+ $('ph-prev').onclick=()=>show(idx-1);$('ph-next').onclick=()=>show(idx+1);$('ph-x').onclick=()=>d.close();
+ d.addEventListener('click',e=>{if(e.target===d)d.close()});
+ d.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(idx-1);if(e.key==='ArrowRight')show(idx+1)});
+})();
 
 route();load();
 }
