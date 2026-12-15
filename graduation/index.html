@@ -33,7 +33,13 @@ nav a.tab[aria-current=page]{background:var(--gold);color:var(--wine2);font-weig
 .gmonth::after{content:"";flex:1;border-top:2px dashed var(--line)}
 .ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px}
 .pol{background:#fff;padding:10px 10px 6px;border-radius:4px;box-shadow:0 6px 16px rgba(60,30,20,.14);border:0;text-align:left;transition:transform .2s;transform:rotate(var(--r,0deg))}
-.pol:hover,.pol:focus-visible{transform:rotate(0) scale(1.03)}
+.pol:hover,.pol:focus-within{transform:rotate(0) scale(1.03)}
+.pol .pimg{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.pol .ged{display:none;margin-top:6px;border:1px dashed var(--line);background:#fffaf0;border-radius:999px;font-size:13px;min-height:36px;padding:0 12px;color:var(--wine)}
+body.teacher .pol .ged:not([hidden]){display:inline-block}
+.pol .gin{width:100%;font:inherit;font-size:16px;padding:6px 8px;border:2px solid var(--gold);border-radius:8px}
+.pol .gbtn{display:flex;gap:6px;margin-top:6px}.pol .gbtn button{flex:1;min-height:36px;border:0;border-radius:999px;font-size:14px;font-family:'Gowun Dodum'}
+.pol .gs{background:var(--wine);color:#fff}.pol .gx{background:#eee}
 .pol img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:2px;background:#eee}
 .pol .cap{font-family:'Nanum Pen Script';font-size:22px;line-height:1.2;padding:8px 2px 2px;color:var(--ink)}
 .pol .dt{font-size:13px;color:var(--soft)}
@@ -126,6 +132,8 @@ textarea.lined{display:block;width:100%;border:0;resize:vertical;outline-offset:
 .slot .ico{position:absolute;top:4px;left:50%;transform:translateX(-50%);width:28px;height:28px}
 .slot .msg{font-size:clamp(13px,1.35vw,17px);line-height:1.25;overflow:hidden;overflow-wrap:anywhere;flex:1}
 .slot .who{font-family:'Gaegu';font-weight:700;font-size:15px;margin-top:2px}
+.slot.full{cursor:pointer}
+.slot.mine{outline:3px solid var(--gold);outline-offset:2px}
 .slot .x{display:none;position:absolute;top:2px;right:2px;border:0;border-radius:999px;background:#fff9;font-size:12px;min-width:30px;min-height:30px}
 body.teacher .slot .x{display:block}
 .prog{font-family:'Gaegu';font-size:30px;color:var(--gold);margin:0 0 10px}
@@ -273,7 +281,7 @@ body.teacher .del{display:inline-flex}
 <section class="band view rollband" id="v-rolling" hidden>
  <div class="wrap">
   <h2>선생님께 드리는 롤링페이퍼</h2>
-  <p class="hint noprint">내 이름을 고르고 장식과 메시지를 정하면 빈칸이 하나씩 채워져요. 다시 쓰면 내 칸이 새 메시지로 바뀌어요.</p>
+  <p class="hint noprint">내 이름을 고르고 장식과 메시지를 정하면 빈칸이 하나씩 채워져요. 잘못 썼으면 내 칸을 눌러 고치거나 지울 수 있어요.</p>
   <p class="prog noprint" id="prog"></p>
   <div class="rgrid">
    <div>
@@ -293,7 +301,7 @@ body.teacher .del{display:inline-flex}
     <label>색</label><div class="colors" id="colors"></div>
     <label for="f-msg">선생님께 하고 싶은 말 (150자까지)</label>
     <textarea id="f-msg" maxlength="150" placeholder="선생님, 일 년 동안 고마웠어요!"></textarea>
-    <div class="row"><button class="btn red" id="f-send" type="button">롤링페이퍼에 붙이기</button></div>
+    <div class="row"><button class="btn red" id="f-send" type="button">롤링페이퍼에 붙이기</button> <button class="btn alt" id="f-del" type="button" hidden>내 칸 지우기</button></div>
     <div class="status" id="f-status" role="status"></div>
    </div>
   </div>
@@ -304,7 +312,7 @@ body.teacher .del{display:inline-flex}
 <section class="band view galband" id="v-gallery" hidden>
  <div class="wrap">
   <h2>한우반 추억 사진첩</h2>
-  <p class="hint">3월 첫 만남부터 12월 한마당까지, 함께 보낸 한 해를 사진으로 돌아봐요. 사진을 누르면 크게 보여요.</p>
+  <p class="hint">3월 첫 만남부터 12월 꿈누리 한마당까지, 함께 보낸 한 해를 사진으로 돌아봐요. 사진을 누르면 크게 보여요.</p>
   <div id="galx"></div>
  </div>
 </section>
@@ -455,7 +463,14 @@ $('decos').innerHTML=Object.keys(DECOS).map(k=>`<button type="button" data-d="${
 $('colors').innerHTML=COLORS.map(c=>`<button type="button" data-c="${c}" aria-label="색" aria-pressed="${c===color}" style="background:${c}"></button>`).join('');
 $('decos').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;deco=b.dataset.d;$('decos').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 $('colors').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;color=b.dataset.c;$('colors').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('decos').querySelectorAll('button').forEach(x=>x.style.color=color)});
-$('f-name').addEventListener('change',()=>{const r=rolling[$('f-name').value];if(r){$('f-msg').value=r.message;$('f-status').textContent='이미 붙인 메시지가 있어요. 고쳐서 다시 붙일 수 있어요.'}else $('f-status').textContent=''});
+const pickDeco=d=>{deco=d;$('decos').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.d===d))};
+const pickColor=c=>{color=c;$('colors').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===c));$('decos').querySelectorAll('button').forEach(x=>x.style.color=c)};
+function syncForm(){const id=Number($('f-name').value),r=rolling[id];
+ $('f-del').hidden=!r;$('f-send').textContent=r?'고친 내용으로 다시 붙이기':'롤링페이퍼에 붙이기';
+ if(r){$('f-msg').value=r.message;if(DECOS[r.deco])pickDeco(r.deco);if(COLORS.includes(r.color))pickColor(r.color);$('f-status').textContent='이미 붙인 메시지를 불러왔어요. 고쳐서 다시 붙이거나 지울 수 있어요.'}
+ else $('f-status').textContent='';
+ document.querySelectorAll('#slots .slot').forEach(x=>x.classList.toggle('mine',!!id&&x.dataset.id==id));}
+$('f-name').addEventListener('change',()=>{if(!rolling[$('f-name').value])$('f-msg').value='';syncForm()});
 function renderRolling(){
  const t=Math.max(CLASS_SIZE,students.length);const list=[...students];while(list.length<t)list.push({id:-list.length,name:'',font:'Gaegu'});
  const n=students.filter(s=>rolling[s.id]).length;
@@ -463,7 +478,8 @@ function renderRolling(){
  $('slots').innerHTML=list.map(s=>{const r=rolling[s.id];
   if(!r)return `<div class="slot">${s.name?esc(s.name):'&nbsp;'}<br>자리</div>`;
   const c=COLORS.includes(r.color)?r.color:COLORS[0];
-  return `<div class="slot full" style="background:${TINT[c]}"><span class="ico" style="color:${c}">${DECOS[r.deco]||DECOS.ornament}</span><button class="x" type="button" data-x="${s.id}" aria-label="지우기">✕</button><div class="msg" style="font-family:'${s.font}',cursive">${esc(r.message)}</div><div class="who" style="color:${c}">${esc(s.name)}</div></div>`}).join('');
+  return `<div class="slot full" data-id="${s.id}" title="눌러서 고치기" style="background:${TINT[c]}"><span class="ico" style="color:${c}">${DECOS[r.deco]||DECOS.ornament}</span><button class="x" type="button" data-x="${s.id}" aria-label="지우기">✕</button><div class="msg" style="font-family:'${s.font}',cursive">${esc(r.message)}</div><div class="who" style="color:${c}">${esc(s.name)}</div></div>`}).join('');
+ const me=Number($('f-name').value);document.querySelectorAll('#slots .slot').forEach(x=>x.classList.toggle('mine',!!me&&x.dataset.id==me));
 }
 $('f-send').addEventListener('click',async()=>{
  const id=Number($('f-name').value),message=$('f-msg').value.trim();
@@ -473,9 +489,18 @@ $('f-send').addEventListener('click',async()=>{
  const {data,error}=await sb.from('rolling').upsert({student_id:id,message,deco,color,updated_at:new Date().toISOString()}).select().single();
  $('f-send').disabled=false;
  if(error){$('f-status').textContent='붙이지 못했어요. 잠시 뒤 다시 눌러 주세요.';return}
- rolling[id]=data;renderRolling();$('f-msg').value='';$('f-status').textContent='롤링페이퍼에 붙였어요 ✓';
+ const had=!!rolling[id];rolling[id]=data;renderRolling();syncForm();$('f-status').textContent=had?'고친 메시지로 바꿔 붙였어요 ✓':'롤링페이퍼에 붙였어요 ✓ 잘못 썼다면 고치거나 지울 수 있어요.';
 });
-$('slots').addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(!x)return;const id=Number(x.dataset.x);teacher('del_rolling',id,()=>{delete rolling[id];renderRolling();toast('메시지를 지웠어요')})});
+$('f-del').addEventListener('click',async()=>{
+ const id=Number($('f-name').value);if(!id||!rolling[id])return;
+ if(locked)return toast('선생님이 쓰기를 잠갔어요');
+ if(!confirm('내 칸의 메시지를 지울까요? 지우면 되돌릴 수 없어요.'))return;
+ $('f-del').disabled=true;const {error}=await sb.from('rolling').delete().eq('student_id',id);$('f-del').disabled=false;
+ if(error){$('f-status').textContent='지우지 못했어요. 잠시 뒤 다시 눌러 주세요.';return}
+ delete rolling[id];renderRolling();$('f-msg').value='';syncForm();$('f-status').textContent='내 칸을 비웠어요. 새로 써서 붙일 수 있어요.';
+});
+$('slots').addEventListener('click',e=>{const x=e.target.closest('[data-x]');
+ if(!x){const sl=e.target.closest('.slot.full');if(!sl)return;$('f-name').value=sl.dataset.id;syncForm();$('f-msg').focus({preventScroll:true});$('f-name').scrollIntoView({behavior:'smooth',block:'center'});return}const id=Number(x.dataset.x);teacher('del_rolling',id,()=>{delete rolling[id];renderRolling();toast('메시지를 지웠어요')})});
 $('dl').addEventListener('click',async()=>{
  if(!window.html2canvas)return toast('이미지 도구를 불러오지 못했어요. 인쇄하기를 이용해 주세요');
  toast('이미지를 만드는 중…');
@@ -509,22 +534,38 @@ $('t-backup').addEventListener('click',()=>{
 });
 
 /* 갤러리 */
-const GAL=[{"f": "p01", "m": 3, "d": 3, "c": "첫 만남, 3월의 한우반", "w": 560, "h": 420}, {"f": "p02", "m": 3, "d": 25, "c": "둥글게 모여 나눈 이야기", "w": 560, "h": 420}, {"f": "p03", "m": 4, "d": 8, "c": "머리를 맞댄 모둠 활동", "w": 560, "h": 420}, {"f": "p04", "m": 4, "d": 16, "c": "배움공책을 함께 보며", "w": 560, "h": 420}, {"f": "p05", "m": 4, "d": 30, "c": "체육대회, 텐트 아래 응원단", "w": 560, "h": 420}, {"f": "p06", "m": 4, "d": 30, "c": "체육대회 폴라로이드", "w": 560, "h": 420}, {"f": "p07", "m": 5, "d": 20, "c": "우리가 그린 노을", "w": 560, "h": 420}, {"f": "p08", "m": 5, "d": 29, "c": "동아리 계획 세우기", "w": 560, "h": 420}, {"f": "p09", "m": 6, "d": 5, "c": "태블릿으로 함께 탐구", "w": 560, "h": 420}, {"f": "p10", "m": 6, "d": 15, "c": "촬영 스튜디오 체험", "w": 560, "h": 420}, {"f": "p11", "m": 6, "d": 17, "c": "우쿨렐레 합주", "w": 560, "h": 420}, {"f": "p12", "m": 6, "d": 23, "c": "희귀동물 전문가와의 만남", "w": 560, "h": 420}, {"f": "p13", "m": 7, "d": 10, "c": "우리 모둠 발표", "w": 560, "h": 420}, {"f": "p14", "m": 7, "d": 23, "c": "송채영 선생님 생일 파티", "w": 560, "h": 420}, {"f": "p15", "m": 8, "d": 12, "c": "종이 건축 모형 만들기", "w": 560, "h": 420}, {"f": "p16", "m": 8, "d": 19, "c": "교실 속 공놀이", "w": 560, "h": 420}, {"f": "p17", "m": 9, "d": 21, "c": "가을 공원에서 단체 사진", "w": 560, "h": 420}, {"f": "p18", "m": 10, "d": 14, "c": "무대 위의 노래", "w": 420, "h": 560}, {"f": "p19", "m": 12, "d": 10, "c": "꿈누리 한마당", "w": 560, "h": 420}, {"f": "p20", "m": 12, "d": 10, "c": "첼로 연주", "w": 560, "h": 420}];
-(()=>{const box=$('galx');let m=0,grid,idx=0;
- GAL.forEach((p,i)=>{if(p.m!==m){m=p.m;const h=document.createElement('h3');h.className='gmonth';h.textContent=m+'월';box.append(h);grid=document.createElement('div');grid.className='ggrid';box.append(grid)}
-  const b=document.createElement('button');b.type='button';b.className='pol';b.style.setProperty('--r',((i*37)%7-3)*0.6+'deg');
-  b.innerHTML='<img loading="lazy" decoding="async" src="gallery/t'+p.f.slice(1)+'.jpg" width="'+p.w+'" height="'+p.h+'" alt=""><div class="cap"></div><div class="dt"></div>';
-  b.querySelector('img').alt=p.c;b.querySelector('.cap').textContent=p.c;b.querySelector('.dt').textContent='2026. '+p.m+'. '+p.d+'.';
-  b.onclick=()=>open_(i);grid.append(b)});
+const GAL=[{"f": "001", "m": 3, "d": 3, "c": "첫 만남, 3월의 한우반", "w": 480, "h": 360}, {"f": "002", "m": 3, "d": 3, "c": "첫날 교실에서", "w": 480, "h": 360}, {"f": "003", "m": 3, "d": 3, "c": "웃음 가득 첫 단체사진", "w": 480, "h": 360}, {"f": "004", "m": 3, "d": 3, "c": "손하트 단체사진", "w": 480, "h": 360}, {"f": "005", "m": 3, "d": 4, "c": "첫 만남 프로젝트", "w": 480, "h": 360}, {"f": "006", "m": 3, "d": 4, "c": "친구에게 붙인 포스트잇", "w": 480, "h": 360}, {"f": "007", "m": 3, "d": 25, "c": "둥글게 모여 나눈 이야기", "w": 480, "h": 360}, {"f": "008", "m": 3, "d": 25, "c": "함께 성장하는 학급 회의", "w": 480, "h": 360}, {"f": "009", "m": 3, "d": 27, "c": "소방 대피 훈련 날", "w": 480, "h": 360}, {"f": "010", "m": 4, "d": 2, "c": "함께 보는 수업 영상", "w": 480, "h": 360}, {"f": "011", "m": 4, "d": 3, "c": "리코더 연주", "w": 480, "h": 360}, {"f": "012", "m": 4, "d": 8, "c": "머리를 맞댄 모둠 활동", "w": 480, "h": 360}, {"f": "013", "m": 4, "d": 10, "c": "노을 그림 앞에서", "w": 480, "h": 360}, {"f": "014", "m": 4, "d": 16, "c": "배움공책을 함께 보며", "w": 480, "h": 360}, {"f": "015", "m": 4, "d": 22, "c": "둥글게 앉아 브이", "w": 480, "h": 360}, {"f": "016", "m": 4, "d": 27, "c": "수채화 작품과 함께", "w": 480, "h": 360}, {"f": "017", "m": 4, "d": 30, "c": "운동회, 텐트 아래 응원단", "w": 480, "h": 360}, {"f": "018", "m": 4, "d": 30, "c": "운동회 큰 공 굴리기", "w": 480, "h": 320}, {"f": "019", "m": 4, "d": 30, "c": "운동회 달리기", "w": 480, "h": 320}, {"f": "020", "m": 4, "d": 30, "c": "운동회 줄다리기", "w": 480, "h": 320}, {"f": "021", "m": 4, "d": 30, "c": "운동회 폴라로이드", "w": 480, "h": 360}, {"f": "022", "m": 5, "d": 11, "c": "아침 오케스트라 연주회", "w": 480, "h": 360}, {"f": "023", "m": 5, "d": 11, "c": "첼로 선율", "w": 480, "h": 360}, {"f": "024", "m": 5, "d": 12, "c": "강당에 모여 앉아", "w": 360, "h": 480}, {"f": "025", "m": 5, "d": 15, "c": "스승의 날 단체사진", "w": 480, "h": 360}, {"f": "026", "m": 5, "d": 20, "c": "우리가 그린 노을", "w": 480, "h": 360}, {"f": "027", "m": 5, "d": 22, "c": "간식 파티", "w": 480, "h": 270}, {"f": "028", "m": 5, "d": 22, "c": "운동장에서 발야구", "w": 480, "h": 360}, {"f": "029", "m": 5, "d": 29, "c": "동아리 계획 세우기", "w": 480, "h": 360}, {"f": "030", "m": 5, "d": 29, "c": "모둠 활동", "w": 480, "h": 360}, {"f": "031", "m": 6, "d": 4, "c": "바닥에 둘러앉아 토의", "w": 480, "h": 360}, {"f": "032", "m": 6, "d": 5, "c": "태블릿으로 함께 탐구", "w": 480, "h": 360}, {"f": "033", "m": 6, "d": 8, "c": "착시 그림 작품", "w": 480, "h": 360}, {"f": "034", "m": 6, "d": 10, "c": "바다 풍경 그림", "w": 480, "h": 360}, {"f": "035", "m": 6, "d": 10, "c": "교실 피구", "w": 480, "h": 360}, {"f": "036", "m": 6, "d": 15, "c": "촬영 스튜디오 체험", "w": 480, "h": 360}, {"f": "037", "m": 6, "d": 17, "c": "우쿨렐레 합주", "w": 480, "h": 360}, {"f": "038", "m": 6, "d": 18, "c": "교실 부스 활동", "w": 480, "h": 360}, {"f": "039", "m": 6, "d": 23, "c": "도마뱀과 만나기", "w": 480, "h": 360}, {"f": "040", "m": 6, "d": 23, "c": "희귀동물 전문가와의 만남", "w": 480, "h": 360}, {"f": "041", "m": 6, "d": 26, "c": "과자로 그래프 만들기", "w": 480, "h": 360}, {"f": "042", "m": 7, "d": 8, "c": "태블릿으로 함께 공부", "w": 480, "h": 360}, {"f": "043", "m": 7, "d": 10, "c": "우리 모둠 발표", "w": 480, "h": 360}, {"f": "044", "m": 7, "d": 10, "c": "동아리 발표", "w": 480, "h": 360}, {"f": "045", "m": 7, "d": 10, "c": "동아리 작품 발표", "w": 480, "h": 360}, {"f": "046", "m": 7, "d": 22, "c": "둥글게 앉은 학급 회의", "w": 480, "h": 360}, {"f": "047", "m": 7, "d": 23, "c": "송채영 선생님 생일 파티", "w": 480, "h": 360}, {"f": "048", "m": 7, "d": 23, "c": "생일 파티 단체사진", "w": 480, "h": 360}, {"f": "049", "m": 7, "d": 23, "c": "생일 축하 하트", "w": 360, "h": 480}, {"f": "050", "m": 7, "d": 23, "c": "생일 파티 놀이", "w": 480, "h": 360}, {"f": "051", "m": 7, "d": 23, "c": "간식 먹으며 영화 보기", "w": 480, "h": 360}, {"f": "052", "m": 8, "d": 12, "c": "종이 건축 모형 만들기", "w": 480, "h": 360}, {"f": "053", "m": 8, "d": 12, "c": "모둠별 종이 모형", "w": 480, "h": 360}, {"f": "054", "m": 8, "d": 12, "c": "완성한 종이 모형", "w": 480, "h": 360}, {"f": "055", "m": 8, "d": 19, "c": "교실 피구", "w": 480, "h": 360}, {"f": "056", "m": 8, "d": 19, "c": "피구 점프!", "w": 480, "h": 360}, {"f": "057", "m": 8, "d": 19, "c": "교실 속 공놀이", "w": 480, "h": 360}, {"f": "058", "m": 8, "d": 20, "c": "학급 선거 기표소", "w": 480, "h": 360}, {"f": "059", "m": 8, "d": 20, "c": "한 표 한 표 투표", "w": 480, "h": 360}, {"f": "060", "m": 8, "d": 20, "c": "개표 결과", "w": 480, "h": 360}, {"f": "061", "m": 8, "d": 20, "c": "함께 보는 영상", "w": 480, "h": 360}, {"f": "062", "m": 9, "d": 8, "c": "세계 문학 표지 그리기", "w": 480, "h": 360}, {"f": "063", "m": 9, "d": 8, "c": "한여름 밤의 꿈 표지", "w": 360, "h": 480}, {"f": "064", "m": 9, "d": 8, "c": "폭풍의 언덕 표지", "w": 360, "h": 480}, {"f": "065", "m": 9, "d": 17, "c": "활동지 함께 쓰기", "w": 480, "h": 360}, {"f": "066", "m": 9, "d": 21, "c": "공원 야외 수업", "w": 480, "h": 360}, {"f": "067", "m": 9, "d": 21, "c": "가을 공원에서 단체사진", "w": 480, "h": 360}, {"f": "068", "m": 9, "d": 21, "c": "가을 공원 장난 단체사진", "w": 480, "h": 360}, {"f": "069", "m": 9, "d": 21, "c": "공원 산책", "w": 360, "h": 480}, {"f": "070", "m": 9, "d": 21, "c": "공원의 친구들", "w": 360, "h": 480}, {"f": "071", "m": 9, "d": 30, "c": "우쿨렐레 수업", "w": 480, "h": 360}, {"f": "072", "m": 10, "d": 14, "c": "학예회 무대", "w": 480, "h": 360}, {"f": "073", "m": 10, "d": 14, "c": "무대 위의 노래", "w": 360, "h": 480}, {"f": "074", "m": 10, "d": 14, "c": "무대 위 두 친구", "w": 480, "h": 360}, {"f": "075", "m": 10, "d": 14, "c": "학예회 순간", "w": 360, "h": 480}, {"f": "076", "m": 10, "d": 14, "c": "학예회 무대 뒤", "w": 360, "h": 480}, {"f": "077", "m": 10, "d": 16, "c": "활동지 쓰기", "w": 480, "h": 360}, {"f": "078", "m": 10, "d": 16, "c": "모둠 토의", "w": 480, "h": 360}, {"f": "079", "m": 10, "d": 16, "c": "모둠 활동", "w": 480, "h": 360}, {"f": "080", "m": 10, "d": 16, "c": "태블릿 모둠 활동", "w": 480, "h": 360}, {"f": "081", "m": 11, "d": 10, "c": "칠판에 쓴 우리 이름", "w": 480, "h": 288}, {"f": "082", "m": 11, "d": 10, "c": "가을의 정발초", "w": 480, "h": 360}, {"f": "083", "m": 11, "d": 10, "c": "6-6 한우반 교실", "w": 360, "h": 480}, {"f": "084", "m": 12, "d": 8, "c": "브이! 한우반 친구들", "w": 480, "h": 360}, {"f": "085", "m": 12, "d": 10, "c": "꿈누리 한마당 준비", "w": 480, "h": 360}, {"f": "086", "m": 12, "d": 10, "c": "꿈누리 한마당 단체사진", "w": 480, "h": 360}, {"f": "087", "m": 12, "d": 10, "c": "풍선 가득 한마당", "w": 480, "h": 360}, {"f": "088", "m": 12, "d": 10, "c": "한마당 발표", "w": 480, "h": 360}, {"f": "089", "m": 12, "d": 10, "c": "세 친구의 무대", "w": 480, "h": 360}, {"f": "090", "m": 12, "d": 10, "c": "한마당 책 읽기 공연", "w": 360, "h": 480}, {"f": "091", "m": 12, "d": 10, "c": "한마당 마술 무대", "w": 480, "h": 360}, {"f": "092", "m": 12, "d": 10, "c": "칼림바 연주", "w": 480, "h": 360}, {"f": "093", "m": 12, "d": 10, "c": "신나는 댄스", "w": 480, "h": 360}, {"f": "094", "m": 12, "d": 10, "c": "클라리넷 연주", "w": 480, "h": 360}, {"f": "095", "m": 12, "d": 10, "c": "첼로 연주", "w": 480, "h": 360}];
+const capOf=p=>galCaps[p.f]??p.c;let galCaps={};
+(()=>{const box=$('galx');let idx=0;
+ const render=()=>{box.innerHTML='';let m=0,grid;
+  GAL.forEach((p,i)=>{if(p.m!==m){m=p.m;const h=document.createElement('h3');h.className='gmonth';h.textContent=m+'월 · '+GAL.filter(x=>x.m===m).length+'장';box.append(h);grid=document.createElement('div');grid.className='ggrid';box.append(grid)}
+   const c=document.createElement('div');c.className='pol';c.style.setProperty('--r',((i*37)%7-3)*0.6+'deg');
+   c.innerHTML='<button type="button" class="pimg"><img loading="lazy" decoding="async" src="gallery/t'+p.f+'.jpg" width="'+p.w+'" height="'+p.h+'" alt=""></button><div class="cap"></div><div class="dt"></div><button type="button" class="ged">✎ 코멘트 고치기</button>';
+   c.querySelector('img').alt=capOf(p);c.querySelector('.cap').textContent=capOf(p);c.querySelector('.dt').textContent='2026. '+p.m+'. '+p.d+'.';
+   c.querySelector('.pimg').onclick=()=>open_(i);c.querySelector('.ged').onclick=()=>edit(c,p);grid.append(c)});
+ };
+ const edit=(c,p)=>{if(!teacherPw)return toast('선생님 모드에서만 고칠 수 있어요');
+  const cap=c.querySelector('.cap'),ged=c.querySelector('.ged');ged.hidden=true;
+  cap.innerHTML='<input class="gin" maxlength="80"><div class="gbtn"><button type="button" class="gs">저장</button><button type="button" class="gx">취소</button></div>';
+  const inp=cap.querySelector('input');inp.value=capOf(p);inp.focus();inp.select();
+  const done=()=>{cap.textContent=capOf(p);ged.hidden=false};
+  cap.querySelector('.gx').onclick=done;
+  inp.onkeydown=e=>{if(e.key==='Enter')cap.querySelector('.gs').click();if(e.key==='Escape')done()};
+  cap.querySelector('.gs').onclick=async()=>{const v=inp.value.trim();
+   const {data,error}=await sb.rpc('teacher_caption',{pw:teacherPw,photo:p.f,caption:v===p.c?'':v});
+   if(error||!data)return toast('저장하지 못했어요. 잠시 뒤 다시 해 주세요');
+   if(!v||v===p.c)delete galCaps[p.f];else galCaps[p.f]=v;c.querySelector('img').alt=capOf(p);done();toast('코멘트를 고쳤어요')}};
+ window.loadCaps=async()=>{const {data}=await sb.from('gallery_captions').select('photo,caption');galCaps={};(data||[]).forEach(x=>galCaps[x.photo]=x.caption);render()};
+ render();
  const d=$('dlg-photo');
- const show=i=>{idx=(i+GAL.length)%GAL.length;const p=GAL[idx];$('ph-img').src='gallery/'+p.f+'.jpg';$('ph-img').alt=p.c;$('ph-cap').textContent=p.c+' · '+p.m+'월 '+p.d+'일 ('+(idx+1)+'/'+GAL.length+')'};
+ const show=i=>{idx=(i+GAL.length)%GAL.length;const p=GAL[idx];$('ph-img').src='gallery/p'+p.f+'.jpg';$('ph-img').alt=capOf(p);$('ph-cap').textContent=capOf(p)+' · '+p.m+'월 '+p.d+'일 ('+(idx+1)+'/'+GAL.length+')'};
  const open_=i=>{show(i);d.showModal()};
  $('ph-prev').onclick=()=>show(idx-1);$('ph-next').onclick=()=>show(idx+1);$('ph-x').onclick=()=>d.close();
  d.addEventListener('click',e=>{if(e.target===d)d.close()});
  d.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(idx-1);if(e.key==='ArrowRight')show(idx+1)});
 })();
 
-route();load();
+route();load();loadCaps();
 }
 </script>
 </body>
