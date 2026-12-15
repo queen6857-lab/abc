@@ -36,7 +36,10 @@ nav a.tab[aria-current=page]{background:var(--gold);color:var(--wine2);font-weig
 .pol:hover,.pol:focus-within{transform:rotate(0) scale(1.03)}
 .pol .pimg{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
 .pol .ged{display:none;margin-top:6px;border:1px dashed var(--line);background:#fffaf0;border-radius:999px;font-size:13px;min-height:36px;padding:0 12px;color:var(--wine)}
-body.teacher .pol .ged:not([hidden]){display:inline-block}
+body.teacher .pol .ged:not([hidden]),body.teacher .pol .gdel{display:inline-block}
+.pol .gtools{display:flex;flex-wrap:wrap;gap:4px}
+.pol .gdel{display:none;margin-top:6px;border:1px dashed #e0b4b4;background:#fff4f4;border-radius:999px;font-size:13px;min-height:36px;padding:0 12px;color:var(--red)}
+.pol.ghid .pimg,.pol.ghid .cap{opacity:.4;filter:grayscale(1)}.pol.ghid .gdel{color:var(--pine);border-color:var(--pine);background:#f0f7f2}
 .pol .gin{width:100%;font:inherit;font-size:16px;padding:6px 8px;border:2px solid var(--gold);border-radius:8px}
 .pol .gbtn{display:flex;gap:6px;margin-top:6px}.pol .gbtn button{flex:1;min-height:36px;border:0;border-radius:999px;font-size:14px;font-family:'Gowun Dodum'}
 .pol .gs{background:var(--wine);color:#fff}.pol .gx{background:#eee}
@@ -517,7 +520,7 @@ async function teacher(action,target,done){
  if(error||!data)return toast('처리하지 못했어요');done&&done();
 }
 $('t-mode').addEventListener('click',()=>{
- if(teacherPw){teacherPw=null;document.body.classList.remove('teacher');$('t-mode').textContent='선생님 모드';return}
+ if(teacherPw){teacherPw=null;document.body.classList.remove('teacher');window.galRender&&galRender();$('t-mode').textContent='선생님 모드';return}
  $('pw').value='';$('pw-status').textContent='';$('dlg-pw').showModal();
 });
 $('pw-no').addEventListener('click',()=>$('dlg-pw').close());
@@ -525,7 +528,7 @@ $('pw-form').addEventListener('submit',async e=>{
  e.preventDefault();const pw=$('pw').value;
  const {data}=await sb.rpc('teacher_action',{pw,action:'check',target:null});
  if(!data){$('pw-status').textContent='비밀번호가 달라요';return}
- teacherPw=pw;document.body.classList.add('teacher');$('t-mode').textContent='선생님 모드 끄기';$('dlg-pw').close();
+ teacherPw=pw;document.body.classList.add('teacher');window.galRender&&galRender();$('t-mode').textContent='선생님 모드 끄기';$('dlg-pw').close();
 });
 $('t-lock').addEventListener('click',()=>teacher(locked?'unlock':'lock',null,()=>{locked=!locked;$('t-lock').textContent=locked?'쓰기 잠금 풀기':'쓰기 잠그기';toast(locked?'이제 학생들이 쓰거나 고칠 수 없어요':'다시 쓸 수 있어요')}));
 $('t-backup').addEventListener('click',()=>{
@@ -535,15 +538,24 @@ $('t-backup').addEventListener('click',()=>{
 
 /* 갤러리 */
 const GAL=[{"f": "001", "m": 3, "d": 3, "c": "첫 만남, 3월의 한우반", "w": 480, "h": 360}, {"f": "002", "m": 3, "d": 3, "c": "첫날 교실에서", "w": 480, "h": 360}, {"f": "003", "m": 3, "d": 3, "c": "웃음 가득 첫 단체사진", "w": 480, "h": 360}, {"f": "004", "m": 3, "d": 3, "c": "손하트 단체사진", "w": 480, "h": 360}, {"f": "005", "m": 3, "d": 4, "c": "첫 만남 프로젝트", "w": 480, "h": 360}, {"f": "006", "m": 3, "d": 4, "c": "친구에게 붙인 포스트잇", "w": 480, "h": 360}, {"f": "007", "m": 3, "d": 25, "c": "둥글게 모여 나눈 이야기", "w": 480, "h": 360}, {"f": "008", "m": 3, "d": 25, "c": "함께 성장하는 학급 회의", "w": 480, "h": 360}, {"f": "009", "m": 3, "d": 27, "c": "소방 대피 훈련 날", "w": 480, "h": 360}, {"f": "010", "m": 4, "d": 2, "c": "함께 보는 수업 영상", "w": 480, "h": 360}, {"f": "011", "m": 4, "d": 3, "c": "리코더 연주", "w": 480, "h": 360}, {"f": "012", "m": 4, "d": 8, "c": "머리를 맞댄 모둠 활동", "w": 480, "h": 360}, {"f": "013", "m": 4, "d": 10, "c": "노을 그림 앞에서", "w": 480, "h": 360}, {"f": "014", "m": 4, "d": 16, "c": "배움공책을 함께 보며", "w": 480, "h": 360}, {"f": "015", "m": 4, "d": 22, "c": "둥글게 앉아 브이", "w": 480, "h": 360}, {"f": "016", "m": 4, "d": 27, "c": "수채화 작품과 함께", "w": 480, "h": 360}, {"f": "017", "m": 4, "d": 30, "c": "운동회, 텐트 아래 응원단", "w": 480, "h": 360}, {"f": "018", "m": 4, "d": 30, "c": "운동회 큰 공 굴리기", "w": 480, "h": 320}, {"f": "019", "m": 4, "d": 30, "c": "운동회 달리기", "w": 480, "h": 320}, {"f": "020", "m": 4, "d": 30, "c": "운동회 줄다리기", "w": 480, "h": 320}, {"f": "021", "m": 4, "d": 30, "c": "운동회 폴라로이드", "w": 480, "h": 360}, {"f": "022", "m": 5, "d": 11, "c": "아침 오케스트라 연주회", "w": 480, "h": 360}, {"f": "023", "m": 5, "d": 11, "c": "첼로 선율", "w": 480, "h": 360}, {"f": "024", "m": 5, "d": 12, "c": "강당에 모여 앉아", "w": 360, "h": 480}, {"f": "025", "m": 5, "d": 15, "c": "스승의 날 단체사진", "w": 480, "h": 360}, {"f": "026", "m": 5, "d": 20, "c": "우리가 그린 노을", "w": 480, "h": 360}, {"f": "027", "m": 5, "d": 22, "c": "간식 파티", "w": 480, "h": 270}, {"f": "028", "m": 5, "d": 22, "c": "운동장에서 발야구", "w": 480, "h": 360}, {"f": "029", "m": 5, "d": 29, "c": "동아리 계획 세우기", "w": 480, "h": 360}, {"f": "030", "m": 5, "d": 29, "c": "모둠 활동", "w": 480, "h": 360}, {"f": "031", "m": 6, "d": 4, "c": "바닥에 둘러앉아 토의", "w": 480, "h": 360}, {"f": "032", "m": 6, "d": 5, "c": "태블릿으로 함께 탐구", "w": 480, "h": 360}, {"f": "033", "m": 6, "d": 8, "c": "착시 그림 작품", "w": 480, "h": 360}, {"f": "034", "m": 6, "d": 10, "c": "바다 풍경 그림", "w": 480, "h": 360}, {"f": "035", "m": 6, "d": 10, "c": "교실 피구", "w": 480, "h": 360}, {"f": "036", "m": 6, "d": 15, "c": "촬영 스튜디오 체험", "w": 480, "h": 360}, {"f": "037", "m": 6, "d": 17, "c": "우쿨렐레 합주", "w": 480, "h": 360}, {"f": "038", "m": 6, "d": 18, "c": "교실 부스 활동", "w": 480, "h": 360}, {"f": "039", "m": 6, "d": 23, "c": "도마뱀과 만나기", "w": 480, "h": 360}, {"f": "040", "m": 6, "d": 23, "c": "희귀동물 전문가와의 만남", "w": 480, "h": 360}, {"f": "041", "m": 6, "d": 26, "c": "과자로 그래프 만들기", "w": 480, "h": 360}, {"f": "042", "m": 7, "d": 8, "c": "태블릿으로 함께 공부", "w": 480, "h": 360}, {"f": "043", "m": 7, "d": 10, "c": "우리 모둠 발표", "w": 480, "h": 360}, {"f": "044", "m": 7, "d": 10, "c": "동아리 발표", "w": 480, "h": 360}, {"f": "045", "m": 7, "d": 10, "c": "동아리 작품 발표", "w": 480, "h": 360}, {"f": "046", "m": 7, "d": 22, "c": "둥글게 앉은 학급 회의", "w": 480, "h": 360}, {"f": "047", "m": 7, "d": 23, "c": "송채영 선생님 생일 파티", "w": 480, "h": 360}, {"f": "048", "m": 7, "d": 23, "c": "생일 파티 단체사진", "w": 480, "h": 360}, {"f": "049", "m": 7, "d": 23, "c": "생일 축하 하트", "w": 360, "h": 480}, {"f": "050", "m": 7, "d": 23, "c": "생일 파티 놀이", "w": 480, "h": 360}, {"f": "051", "m": 7, "d": 23, "c": "간식 먹으며 영화 보기", "w": 480, "h": 360}, {"f": "052", "m": 8, "d": 12, "c": "종이 건축 모형 만들기", "w": 480, "h": 360}, {"f": "053", "m": 8, "d": 12, "c": "모둠별 종이 모형", "w": 480, "h": 360}, {"f": "054", "m": 8, "d": 12, "c": "완성한 종이 모형", "w": 480, "h": 360}, {"f": "055", "m": 8, "d": 19, "c": "교실 피구", "w": 480, "h": 360}, {"f": "056", "m": 8, "d": 19, "c": "피구 점프!", "w": 480, "h": 360}, {"f": "057", "m": 8, "d": 19, "c": "교실 속 공놀이", "w": 480, "h": 360}, {"f": "058", "m": 8, "d": 20, "c": "학급 선거 기표소", "w": 480, "h": 360}, {"f": "059", "m": 8, "d": 20, "c": "한 표 한 표 투표", "w": 480, "h": 360}, {"f": "060", "m": 8, "d": 20, "c": "개표 결과", "w": 480, "h": 360}, {"f": "061", "m": 8, "d": 20, "c": "함께 보는 영상", "w": 480, "h": 360}, {"f": "062", "m": 9, "d": 8, "c": "세계 문학 표지 그리기", "w": 480, "h": 360}, {"f": "063", "m": 9, "d": 8, "c": "한여름 밤의 꿈 표지", "w": 360, "h": 480}, {"f": "064", "m": 9, "d": 8, "c": "폭풍의 언덕 표지", "w": 360, "h": 480}, {"f": "065", "m": 9, "d": 17, "c": "활동지 함께 쓰기", "w": 480, "h": 360}, {"f": "066", "m": 9, "d": 21, "c": "공원 야외 수업", "w": 480, "h": 360}, {"f": "067", "m": 9, "d": 21, "c": "가을 공원에서 단체사진", "w": 480, "h": 360}, {"f": "068", "m": 9, "d": 21, "c": "가을 공원 장난 단체사진", "w": 480, "h": 360}, {"f": "069", "m": 9, "d": 21, "c": "공원 산책", "w": 360, "h": 480}, {"f": "070", "m": 9, "d": 21, "c": "공원의 친구들", "w": 360, "h": 480}, {"f": "071", "m": 9, "d": 30, "c": "우쿨렐레 수업", "w": 480, "h": 360}, {"f": "072", "m": 10, "d": 14, "c": "학예회 무대", "w": 480, "h": 360}, {"f": "073", "m": 10, "d": 14, "c": "무대 위의 노래", "w": 360, "h": 480}, {"f": "074", "m": 10, "d": 14, "c": "무대 위 두 친구", "w": 480, "h": 360}, {"f": "075", "m": 10, "d": 14, "c": "학예회 순간", "w": 360, "h": 480}, {"f": "076", "m": 10, "d": 14, "c": "학예회 무대 뒤", "w": 360, "h": 480}, {"f": "077", "m": 10, "d": 16, "c": "활동지 쓰기", "w": 480, "h": 360}, {"f": "078", "m": 10, "d": 16, "c": "모둠 토의", "w": 480, "h": 360}, {"f": "079", "m": 10, "d": 16, "c": "모둠 활동", "w": 480, "h": 360}, {"f": "080", "m": 10, "d": 16, "c": "태블릿 모둠 활동", "w": 480, "h": 360}, {"f": "081", "m": 11, "d": 10, "c": "칠판에 쓴 우리 이름", "w": 480, "h": 288}, {"f": "082", "m": 11, "d": 10, "c": "가을의 정발초", "w": 480, "h": 360}, {"f": "083", "m": 11, "d": 10, "c": "6-6 한우반 교실", "w": 360, "h": 480}, {"f": "084", "m": 12, "d": 8, "c": "브이! 한우반 친구들", "w": 480, "h": 360}, {"f": "085", "m": 12, "d": 10, "c": "꿈누리 한마당 준비", "w": 480, "h": 360}, {"f": "086", "m": 12, "d": 10, "c": "꿈누리 한마당 단체사진", "w": 480, "h": 360}, {"f": "087", "m": 12, "d": 10, "c": "풍선 가득 한마당", "w": 480, "h": 360}, {"f": "088", "m": 12, "d": 10, "c": "한마당 발표", "w": 480, "h": 360}, {"f": "089", "m": 12, "d": 10, "c": "세 친구의 무대", "w": 480, "h": 360}, {"f": "090", "m": 12, "d": 10, "c": "한마당 책 읽기 공연", "w": 360, "h": 480}, {"f": "091", "m": 12, "d": 10, "c": "한마당 마술 무대", "w": 480, "h": 360}, {"f": "092", "m": 12, "d": 10, "c": "칼림바 연주", "w": 480, "h": 360}, {"f": "093", "m": 12, "d": 10, "c": "신나는 댄스", "w": 480, "h": 360}, {"f": "094", "m": 12, "d": 10, "c": "클라리넷 연주", "w": 480, "h": 360}, {"f": "095", "m": 12, "d": 10, "c": "첼로 연주", "w": 480, "h": 360}];
-const capOf=p=>galCaps[p.f]??p.c;let galCaps={};
+const capOf=p=>galCaps[p.f]??p.c;let galCaps={},galHidden=new Set();
+const galVis=()=>GAL.filter(p=>!galHidden.has(p.f)||teacherPw);
 (()=>{const box=$('galx');let idx=0;
  const render=()=>{box.innerHTML='';let m=0,grid;
-  GAL.forEach((p,i)=>{if(p.m!==m){m=p.m;const h=document.createElement('h3');h.className='gmonth';h.textContent=m+'월 · '+GAL.filter(x=>x.m===m).length+'장';box.append(h);grid=document.createElement('div');grid.className='ggrid';box.append(grid)}
+  const V=galVis();V.forEach((p,i)=>{if(p.m!==m){m=p.m;const h=document.createElement('h3');h.className='gmonth';h.textContent=m+'월 · '+V.filter(x=>x.m===m&&!galHidden.has(x.f)).length+'장';box.append(h);grid=document.createElement('div');grid.className='ggrid';box.append(grid)}
    const c=document.createElement('div');c.className='pol';c.style.setProperty('--r',((i*37)%7-3)*0.6+'deg');
-   c.innerHTML='<button type="button" class="pimg"><img loading="lazy" decoding="async" src="gallery/t'+p.f+'.jpg" width="'+p.w+'" height="'+p.h+'" alt=""></button><div class="cap"></div><div class="dt"></div><button type="button" class="ged">✎ 코멘트 고치기</button>';
+   c.innerHTML='<button type="button" class="pimg"><img loading="lazy" decoding="async" src="gallery/t'+p.f+'.jpg" width="'+p.w+'" height="'+p.h+'" alt=""></button><div class="cap"></div><div class="dt"></div><div class="gtools"><button type="button" class="ged">✎ 코멘트 고치기</button><button type="button" class="gdel"></button></div>';
+   const hid=galHidden.has(p.f);c.classList.toggle('ghid',hid);c.querySelector('.gdel').textContent=hid?'↺ 다시 보이기':'🗑 사진 삭제';
+   c.querySelector('.gdel').onclick=()=>toggleHide(p,!hid);
    c.querySelector('img').alt=capOf(p);c.querySelector('.cap').textContent=capOf(p);c.querySelector('.dt').textContent='2026. '+p.m+'. '+p.d+'.';
    c.querySelector('.pimg').onclick=()=>open_(i);c.querySelector('.ged').onclick=()=>edit(c,p);grid.append(c)});
  };
+ const toggleHide=async(p,hide)=>{if(!teacherPw)return toast('선생님 모드에서만 할 수 있어요');
+  if(hide&&!confirm('이 사진을 갤러리에서 삭제할까요? 학생 화면에서 사라지고, 선생님 모드에서 다시 보이게 할 수 있어요.'))return;
+  const {data,error}=await sb.rpc('teacher_photo',{pw:teacherPw,photo:p.f,hide});
+  if(error||!data)return toast('처리하지 못했어요. 잠시 뒤 다시 해 주세요');
+  hide?galHidden.add(p.f):galHidden.delete(p.f);render();toast(hide?'사진을 삭제했어요':'사진을 다시 보이게 했어요')};
+ window.galRender=()=>render();
  const edit=(c,p)=>{if(!teacherPw)return toast('선생님 모드에서만 고칠 수 있어요');
   const cap=c.querySelector('.cap'),ged=c.querySelector('.ged');ged.hidden=true;
   cap.innerHTML='<input class="gin" maxlength="80"><div class="gbtn"><button type="button" class="gs">저장</button><button type="button" class="gx">취소</button></div>';
@@ -555,10 +567,10 @@ const capOf=p=>galCaps[p.f]??p.c;let galCaps={};
    const {data,error}=await sb.rpc('teacher_caption',{pw:teacherPw,photo:p.f,caption:v===p.c?'':v});
    if(error||!data)return toast('저장하지 못했어요. 잠시 뒤 다시 해 주세요');
    if(!v||v===p.c)delete galCaps[p.f];else galCaps[p.f]=v;c.querySelector('img').alt=capOf(p);done();toast('코멘트를 고쳤어요')}};
- window.loadCaps=async()=>{const {data}=await sb.from('gallery_captions').select('photo,caption');galCaps={};(data||[]).forEach(x=>galCaps[x.photo]=x.caption);render()};
+ window.loadCaps=async()=>{const [a,b]=await Promise.all([sb.from('gallery_captions').select('photo,caption'),sb.from('gallery_hidden').select('photo')]);galCaps={};(a.data||[]).forEach(x=>galCaps[x.photo]=x.caption);galHidden=new Set((b.data||[]).map(x=>x.photo));render()};
  render();
  const d=$('dlg-photo');
- const show=i=>{idx=(i+GAL.length)%GAL.length;const p=GAL[idx];$('ph-img').src='gallery/p'+p.f+'.jpg';$('ph-img').alt=capOf(p);$('ph-cap').textContent=capOf(p)+' · '+p.m+'월 '+p.d+'일 ('+(idx+1)+'/'+GAL.length+')'};
+ const show=i=>{const V=galVis();idx=(i+V.length)%V.length;const p=V[idx];$('ph-img').src='gallery/p'+p.f+'.jpg';$('ph-img').alt=capOf(p);$('ph-cap').textContent=capOf(p)+' · '+p.m+'월 '+p.d+'일 ('+(idx+1)+'/'+V.length+')'};
  const open_=i=>{show(i);d.showModal()};
  $('ph-prev').onclick=()=>show(idx-1);$('ph-next').onclick=()=>show(idx+1);$('ph-x').onclick=()=>d.close();
  d.addEventListener('click',e=>{if(e.target===d)d.close()});
