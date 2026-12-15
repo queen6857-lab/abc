@@ -355,7 +355,7 @@ async function load(){
  if(!sb){toast('저장소에 연결하지 못했어요. 인터넷 연결을 확인해 주세요');return}
  const [s,r,o,st]=await Promise.all([sb.from('students').select('id,name,font').order('id'),sb.from('replies').select('*'),sb.from('rolling').select('*'),sb.from('settings').select('locked').eq('id',1).maybeSingle()]);
  if(s.error){toast('저장소에 연결하지 못했어요. 잠시 뒤 새로고침해 주세요');return}
- students=s.data;replies={};(r.data||[]).forEach(x=>replies[x.student_id]=x);rolling={};(o.data||[]).forEach(x=>rolling[x.student_id]=x);locked=!!st.data?.locked;
+ students=s.data.sort((a,b)=>a.name.localeCompare(b.name,'ko'));replies={};(r.data||[]).forEach(x=>replies[x.student_id]=x);rolling={};(o.data||[]).forEach(x=>rolling[x.student_id]=x);locked=!!st.data?.locked;
  renderAll();
  sb.channel('live').on('postgres_changes',{event:'*',schema:'public',table:'rolling'},p=>{if(p.eventType==='DELETE')delete rolling[p.old.student_id];else rolling[p.new.student_id]=p.new;renderRolling()})
   .on('postgres_changes',{event:'*',schema:'public',table:'replies'},p=>{if(p.eventType==='DELETE')delete replies[p.old.student_id];else replies[p.new.student_id]=p.new;renderShare();renderPick()}).subscribe();
