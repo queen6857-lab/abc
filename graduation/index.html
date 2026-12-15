@@ -126,6 +126,8 @@ textarea.lined{display:block;width:100%;border:0;resize:vertical;outline-offset:
 .slot .ico{position:absolute;top:4px;left:50%;transform:translateX(-50%);width:28px;height:28px}
 .slot .msg{font-size:clamp(13px,1.35vw,17px);line-height:1.25;overflow:hidden;overflow-wrap:anywhere;flex:1}
 .slot .who{font-family:'Gaegu';font-weight:700;font-size:15px;margin-top:2px}
+.slot.full{cursor:pointer}
+.slot.mine{outline:3px solid var(--gold);outline-offset:2px}
 .slot .x{display:none;position:absolute;top:2px;right:2px;border:0;border-radius:999px;background:#fff9;font-size:12px;min-width:30px;min-height:30px}
 body.teacher .slot .x{display:block}
 .prog{font-family:'Gaegu';font-size:30px;color:var(--gold);margin:0 0 10px}
@@ -273,7 +275,7 @@ body.teacher .del{display:inline-flex}
 <section class="band view rollband" id="v-rolling" hidden>
  <div class="wrap">
   <h2>선생님께 드리는 롤링페이퍼</h2>
-  <p class="hint noprint">내 이름을 고르고 장식과 메시지를 정하면 빈칸이 하나씩 채워져요. 다시 쓰면 내 칸이 새 메시지로 바뀌어요.</p>
+  <p class="hint noprint">내 이름을 고르고 장식과 메시지를 정하면 빈칸이 하나씩 채워져요. 잘못 썼으면 내 칸을 눌러 고치거나 지울 수 있어요.</p>
   <p class="prog noprint" id="prog"></p>
   <div class="rgrid">
    <div>
@@ -293,7 +295,7 @@ body.teacher .del{display:inline-flex}
     <label>색</label><div class="colors" id="colors"></div>
     <label for="f-msg">선생님께 하고 싶은 말 (150자까지)</label>
     <textarea id="f-msg" maxlength="150" placeholder="선생님, 일 년 동안 고마웠어요!"></textarea>
-    <div class="row"><button class="btn red" id="f-send" type="button">롤링페이퍼에 붙이기</button></div>
+    <div class="row"><button class="btn red" id="f-send" type="button">롤링페이퍼에 붙이기</button> <button class="btn alt" id="f-del" type="button" hidden>내 칸 지우기</button></div>
     <div class="status" id="f-status" role="status"></div>
    </div>
   </div>
@@ -455,7 +457,14 @@ $('decos').innerHTML=Object.keys(DECOS).map(k=>`<button type="button" data-d="${
 $('colors').innerHTML=COLORS.map(c=>`<button type="button" data-c="${c}" aria-label="색" aria-pressed="${c===color}" style="background:${c}"></button>`).join('');
 $('decos').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;deco=b.dataset.d;$('decos').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 $('colors').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;color=b.dataset.c;$('colors').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('decos').querySelectorAll('button').forEach(x=>x.style.color=color)});
-$('f-name').addEventListener('change',()=>{const r=rolling[$('f-name').value];if(r){$('f-msg').value=r.message;$('f-status').textContent='이미 붙인 메시지가 있어요. 고쳐서 다시 붙일 수 있어요.'}else $('f-status').textContent=''});
+const pickDeco=d=>{deco=d;$('decos').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.d===d))};
+const pickColor=c=>{color=c;$('colors').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===c));$('decos').querySelectorAll('button').forEach(x=>x.style.color=c)};
+function syncForm(){const id=Number($('f-name').value),r=rolling[id];
+ $('f-del').hidden=!r;$('f-send').textContent=r?'고친 내용으로 다시 붙이기':'롤링페이퍼에 붙이기';
+ if(r){$('f-msg').value=r.message;if(DECOS[r.deco])pickDeco(r.deco);if(COLORS.includes(r.color))pickColor(r.color);$('f-status').textContent='이미 붙인 메시지를 불러왔어요. 고쳐서 다시 붙이거나 지울 수 있어요.'}
+ else $('f-status').textContent='';
+ document.querySelectorAll('#slots .slot').forEach(x=>x.classList.toggle('mine',!!id&&x.dataset.id==id));}
+$('f-name').addEventListener('change',()=>{if(!rolling[$('f-name').value])$('f-msg').value='';syncForm()});
 function renderRolling(){
  const t=Math.max(CLASS_SIZE,students.length);const list=[...students];while(list.length<t)list.push({id:-list.length,name:'',font:'Gaegu'});
  const n=students.filter(s=>rolling[s.id]).length;
@@ -463,7 +472,8 @@ function renderRolling(){
  $('slots').innerHTML=list.map(s=>{const r=rolling[s.id];
   if(!r)return `<div class="slot">${s.name?esc(s.name):'&nbsp;'}<br>자리</div>`;
   const c=COLORS.includes(r.color)?r.color:COLORS[0];
-  return `<div class="slot full" style="background:${TINT[c]}"><span class="ico" style="color:${c}">${DECOS[r.deco]||DECOS.ornament}</span><button class="x" type="button" data-x="${s.id}" aria-label="지우기">✕</button><div class="msg" style="font-family:'${s.font}',cursive">${esc(r.message)}</div><div class="who" style="color:${c}">${esc(s.name)}</div></div>`}).join('');
+  return `<div class="slot full" data-id="${s.id}" title="눌러서 고치기" style="background:${TINT[c]}"><span class="ico" style="color:${c}">${DECOS[r.deco]||DECOS.ornament}</span><button class="x" type="button" data-x="${s.id}" aria-label="지우기">✕</button><div class="msg" style="font-family:'${s.font}',cursive">${esc(r.message)}</div><div class="who" style="color:${c}">${esc(s.name)}</div></div>`}).join('');
+ const me=Number($('f-name').value);document.querySelectorAll('#slots .slot').forEach(x=>x.classList.toggle('mine',!!me&&x.dataset.id==me));
 }
 $('f-send').addEventListener('click',async()=>{
  const id=Number($('f-name').value),message=$('f-msg').value.trim();
@@ -473,9 +483,18 @@ $('f-send').addEventListener('click',async()=>{
  const {data,error}=await sb.from('rolling').upsert({student_id:id,message,deco,color,updated_at:new Date().toISOString()}).select().single();
  $('f-send').disabled=false;
  if(error){$('f-status').textContent='붙이지 못했어요. 잠시 뒤 다시 눌러 주세요.';return}
- rolling[id]=data;renderRolling();$('f-msg').value='';$('f-status').textContent='롤링페이퍼에 붙였어요 ✓';
+ const had=!!rolling[id];rolling[id]=data;renderRolling();syncForm();$('f-status').textContent=had?'고친 메시지로 바꿔 붙였어요 ✓':'롤링페이퍼에 붙였어요 ✓ 잘못 썼다면 고치거나 지울 수 있어요.';
 });
-$('slots').addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(!x)return;const id=Number(x.dataset.x);teacher('del_rolling',id,()=>{delete rolling[id];renderRolling();toast('메시지를 지웠어요')})});
+$('f-del').addEventListener('click',async()=>{
+ const id=Number($('f-name').value);if(!id||!rolling[id])return;
+ if(locked)return toast('선생님이 쓰기를 잠갔어요');
+ if(!confirm('내 칸의 메시지를 지울까요? 지우면 되돌릴 수 없어요.'))return;
+ $('f-del').disabled=true;const {error}=await sb.from('rolling').delete().eq('student_id',id);$('f-del').disabled=false;
+ if(error){$('f-status').textContent='지우지 못했어요. 잠시 뒤 다시 눌러 주세요.';return}
+ delete rolling[id];renderRolling();$('f-msg').value='';syncForm();$('f-status').textContent='내 칸을 비웠어요. 새로 써서 붙일 수 있어요.';
+});
+$('slots').addEventListener('click',e=>{const x=e.target.closest('[data-x]');
+ if(!x){const sl=e.target.closest('.slot.full');if(!sl)return;$('f-name').value=sl.dataset.id;syncForm();$('f-msg').focus({preventScroll:true});$('f-name').scrollIntoView({behavior:'smooth',block:'center'});return}const id=Number(x.dataset.x);teacher('del_rolling',id,()=>{delete rolling[id];renderRolling();toast('메시지를 지웠어요')})});
 $('dl').addEventListener('click',async()=>{
  if(!window.html2canvas)return toast('이미지 도구를 불러오지 못했어요. 인쇄하기를 이용해 주세요');
  toast('이미지를 만드는 중…');
