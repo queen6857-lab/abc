@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 한우반 편지나눔</title>
+<meta name="claude:search" content="졸업을 앞둔 학급이 서로에게 편지를 쓰고 나누는 따뜻한 편지함 웹페이지입니다. 번호별 우체통에 편지를 넣고, 친구와 선생님에게 온 편지를 열어 읽을 수 있습니다. 분홍과 버터색의 손글씨 느낌 디자인에 왕관 쓴 캐릭터가 있는 롤링페이퍼, 졸업 편지 게시판입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fde9e4,#2a1a1c);--paper:light-dark(#fffaf6,#3a2629);--ink:light-dark(#4a2c25,#f7e6df);
+--soft:light-dark(#8a6a60,#cdb2a8);--pink:light-dark(#e2707a,#f08a92);--deep:light-dark(#b8475a,#f4a3aa);
+--butter:#f6c94c;--line:light-dark(#f2cfc6,#5a3d40);--green:#7aa64a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Gowun Dodum',system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,h3,.hand{font-family:'Gaegu','Gowun Dodum',cursive}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--butter);outline-offset:2px}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin-inline:auto}
+
+/* 첫 화면 */
+.hero{background:linear-gradient(180deg,light-dark(#f7b9b3,#4b2a2f) 0%,var(--bg) 100%);position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero h1{font-size:clamp(40px,6.5vw,64px);line-height:1.05;margin:0 0 12px;color:var(--deep)}
+.hero p{margin:0 0 20px;font-size:18px;max-width:34em}
+.year{display:inline-block;font-family:'Gaegu';font-weight:700;font-size:22px;background:var(--butter);color:#4a2c25;padding:2px 14px;border-radius:999px;margin-bottom:10px}
+.mascot{position:relative;aspect-ratio:1;max-width:440px;justify-self:center;width:100%}
+.mascot img{position:absolute;inset:-14% -45% -42%;width:190%;max-width:none;filter:drop-shadow(0 14px 0 light-dark(#f2b3ab,#3a2023))}
+.env-deco{position:absolute;width:26%;bottom:6%;left:-4%;transform:rotate(-12deg)}
+.env-deco.r{left:auto;right:-2%;bottom:16%;transform:rotate(10deg);width:20%}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:20px}
+.stats b{display:block;font-family:'Gaegu';font-size:40px;line-height:1;color:var(--deep)}
+.stats span{font-size:15px;color:var(--soft)}
+.cta{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 28px;border:0;border-radius:999px;background:var(--pink);color:#fff;font-family:'Gaegu';font-weight:700;font-size:24px;box-shadow:0 5px 0 var(--deep);text-decoration:none}
+.cta:active{transform:translateY(3px);box-shadow:0 2px 0 var(--deep)}
+.ghost{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:var(--paper);font-size:16px}
+
+/* 편지 쓰기 */
+.write{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px;align-items:start}
+.write h2,.board h2{font-size:clamp(32px,4.5vw,44px);line-height:1.05;margin:0 0 8px;color:var(--deep)}
+.hint{color:var(--soft);margin:0 0 16px}
+label{display:block;font-size:15px;color:var(--soft);margin:12px 0 4px}
+select,input[type=text],textarea{width:100%;min-height:48px;padding:10px 14px;font-size:16px;border:2px solid var(--line);border-radius:14px;background:var(--paper)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.papers{display:flex;gap:10px;flex-wrap:wrap}
+.papers button{width:48px;height:48px;border-radius:12px;border:3px solid transparent}
+.papers button[aria-pressed=true]{border-color:var(--ink)}
+.sheet{border-radius:18px;padding:28px 26px 22px;position:relative;box-shadow:0 10px 0 light-dark(#f4c9c1,#1e1214);color:#4a2c25}
+.sheet textarea{border:0;background:repeating-linear-gradient(transparent 0 35px,rgba(74,44,37,.18) 35px 36px);line-height:36px;min-height:290px;padding:0 4px;resize:vertical;font-family:'Gaegu';font-size:23px;color:#4a2c25;border-radius:0}
+.sheet .to,.sheet .from{font-family:'Gaegu';font-size:24px;font-weight:700}
+.sheet .from{text-align:right;margin-top:8px}
+.sheet .count{position:absolute;right:20px;top:10px;font-size:13px;opacity:.6}
+.p-pink{background:#ffe3e3}.p-butter{background:#fff3c9}.p-mint{background:#e2f3df}.p-sky{background:#e3eefc}.p-white{background:#fffdf9}
+.send{margin-top:18px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.toast{min-height:28px;color:var(--deep);font-weight:700}
+
+/* 우체통 */
+.board{background:light-dark(#fbd9d2,#341f22)}
+.boxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:14px;margin-top:20px}
+.box{position:relative;border:0;border-radius:22px 22px 12px 12px;background:var(--paper);padding:18px 8px 12px;text-align:center;min-height:118px;box-shadow:0 5px 0 var(--line)}
+.box .slot{display:block;width:56%;height:8px;margin:0 auto 10px;border-radius:6px;background:var(--line)}
+.box .n{display:block;font-family:'Gaegu';font-weight:700;font-size:28px;line-height:1}
+.box .c{display:block;font-size:14px;color:var(--soft)}
+.box.has .slot{background:var(--pink)}
+.box.has::after{content:attr(data-c);position:absolute;top:-8px;right:-6px;min-width:30px;height:30px;padding:0 8px;border-radius:999px;background:var(--butter);color:#4a2c25;font-weight:700;line-height:30px;font-size:15px}
+.box.special{background:var(--pink);color:#fff;box-shadow:0 5px 0 var(--deep);text-decoration:none}
+.box.special .c{color:#ffe9ea}.box.special .slot{background:#fff6}
+.box[aria-current=true]{outline:3px solid var(--deep)}
+
+/* 편지 읽기 */
+.reader{display:none;margin-top:28px;background:var(--paper);border-radius:22px;padding:22px}
+.reader.on{display:block}
+.reader-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.reader h3{margin:0;font-size:32px}
+.letters{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:16px}
+.letter{border-radius:14px;padding:18px 18px 14px;color:#4a2c25;box-shadow:0 4px 0 rgba(74,44,37,.12);position:relative}
+.letter .body{font-family:'Gaegu';font-size:21px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 10px}
+.letter .meta{display:flex;justify-content:space-between;gap:8px;font-size:14px;opacity:.75;flex-wrap:wrap}
+.letter .to{font-family:'Gaegu';font-weight:700;font-size:20px}
+.letter .del{display:none;position:absolute;top:8px;right:8px;border:0;background:#fff8;border-radius:999px;min-width:36px;min-height:36px;font-size:14px}
+body.teacher .letter .del{display:block}
+.sealed{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:190px;border:0;width:100%;border-radius:14px;font-family:'Gaegu';font-size:21px;color:#4a2c25}
+.sealed svg{width:90px}
+.empty{padding:28px;text-align:center;color:var(--soft)}
+
+/* 선생님 */
+footer{background:var(--deep);color:#fff4f2}
+footer .wrap{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+footer button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #fff6;background:transparent;color:#fff}
+.tools{display:none;gap:10px;flex-wrap:wrap}
+body.teacher .tools{display:flex}
+dialog{border:0;border-radius:20px;padding:24px;background:var(--paper);color:var(--ink);max-width:min(92vw,420px)}
+dialog::backdrop{background:#0006}
+dialog h3{margin:0 0 6px;font-size:28px}
+dialog .send{justify-content:flex-end}
+textarea.code{font:13px/1.4 monospace;min-height:160px}
+
+@media(max-width:780px){.hero .wrap,.write{grid-template-columns:minmax(0,1fr)}.mascot{max-width:300px;order:-1}}
+@media(prefers-reduced-motion:no-preference){.fly{animation:fly .9s ease-in forwards}@keyframes fly{to{transform:translateY(-40px) scale(.6) rotate(-8deg);opacity:0}}}
+@media print{body{background:#fff}.hero,.write-band,footer,.boxes,.board>.wrap>h2,.board .hint,.reader-head button,.del{display:none!important}.board{background:#fff}.reader{display:block;padding:0}.letter{break-inside:avoid;box-shadow:none;border:1px solid #ddd}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap">
+  <div>
+   <span class="year">2026 한우반</span>
+   <h1>함께여서 따뜻했던 한 해, 마음을 편지로 남겨요</h1>
+   <p>졸업을 앞두고 친구와 선생님에게 전하고 싶은 고마움, 미안함, 응원을 적어 우체통에 넣어 주세요. 받은 편지는 우체통 번호를 눌러 열어볼 수 있어요.</p>
+   <a class="cta" href="#write">편지 쓰러 가기</a>
+   <div class="stats" aria-live="polite">
+    <div><b id="s-total">0</b><span>통의 편지</span></div>
+    <div><b id="s-kids">0</b><span>명이 편지를 받았어요</span></div>
+   </div>
+  </div>
+  <div class="mascot">
+   <img src="2026 한우반(배경제거).png" alt="왕관을 쓴 한우반 캐릭터">
+   <svg class="env-deco" viewBox="0 0 100 70" aria-hidden="true"><rect x="2" y="2" width="96" height="66" rx="6" fill="#fffaf6" stroke="#e2707a" stroke-width="3"/><path d="M4 6 L50 40 L96 6" fill="none" stroke="#e2707a" stroke-width="3"/><circle cx="50" cy="40" r="9" fill="#b8475a"/><path d="M46 39c2-4 6-4 6 0 0-4 4-4 6 0-1 3-6 6-6 6s-5-3-6-6z" fill="#fff" transform="translate(-2 -3) scale(.95)"/></svg>
+   <svg class="env-deco r" viewBox="0 0 100 70" aria-hidden="true"><rect x="2" y="2" width="96" height="66" rx="6" fill="#fff3c9" stroke="#d9a925" stroke-width="3"/><path d="M4 6 L50 40 L96 6" fill="none" stroke="#d9a925" stroke-width="3"/><circle cx="50" cy="40" r="9" fill="#e2707a"/></svg>
+  </div>
+ </div>
+</header>
+
+<section class="band write-band" id="write">
+ <div class="wrap write">
+  <div>
+   <h2>편지 쓰기</h2>
+   <p class="hint">받는 사람과 편지지를 고르고, 하고 싶은 말을 천천히 적어 보세요. 이름은 쓰지 않아도 괜찮아요.</p>
+   <div class="row">
+    <div><label for="to">받는 사람</label><select id="to"></select></div>
+    <div><label for="from">보내는 사람</label><select id="from"></select></div>
+   </div>
+   <label for="sign">편지 끝에 적을 이름 (선택)</label>
+   <input type="text" id="sign" maxlength="20" placeholder="예: 너의 짝꿍">
+   <label>편지지</label>
+   <div class="papers" id="papers"></div>
+   <label for="vis">누가 볼 수 있나요?</label>
+   <select id="vis">
+    <option value="open">모두에게 보여요</option>
+    <option value="sealed">받는 사람이 열기 전까지 봉투로 보여요</option>
+   </select>
+  </div>
+  <div>
+   <div class="sheet p-pink" id="sheet">
+    <span class="count" id="count">0 / 600</span>
+    <div class="to" id="sheet-to">사랑하는 친구에게</div>
+    <textarea id="body" maxlength="600" aria-label="편지 내용" placeholder="함께한 일 중 가장 기억에 남는 순간은…"></textarea>
+    <div class="from" id="sheet-from"></div>
+   </div>
+   <div class="send">
+    <button class="cta" id="send" type="button">우체통에 넣기</button>
+    <span class="toast" id="toast" role="status"></span>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band board" id="board">
+ <div class="wrap">
+  <h2>한우반 우체통</h2>
+  <p class="hint">번호를 누르면 그 친구에게 온 편지가 열려요. 숫자는 받은 편지 수예요.</p>
+  <div class="boxes" id="boxes"></div>
+  <div class="reader" id="reader">
+   <div class="reader-head">
+    <h3 id="r-title"></h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+     <button class="ghost" id="print" type="button">편지 모아 인쇄</button>
+     <button class="ghost" id="close" type="button">닫기</button>
+    </div>
+   </div>
+   <div class="letters" id="letters"></div>
+  </div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap">
+  <span class="hand" style="font-size:22px">2026 한우반, 졸업을 축하해요</span>
+  <div class="tools">
+   <button id="export" type="button">편지 백업</button>
+   <button id="import" type="button">백업 불러오기</button>
+   <button id="reset" type="button">전체 지우기</button>
+  </div>
+  <button id="lock" type="button">선생님 모드</button>
+ </div>
+</footer>
+
+<dialog id="dlg"><form method="dialog" id="dlg-form">
+ <h3 id="d-title"></h3>
+ <p id="d-text" class="hint"></p>
+ <input type="password" id="d-pw" aria-label="비밀번호" style="display:none;width:100%;min-height:48px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg)">
+ <textarea id="d-code" class="code" style="display:none" aria-label="백업 내용"></textarea>
+ <div class="send"><button class="ghost" value="cancel" type="button" id="d-no">취소</button><button class="cta" value="ok" id="d-ok" type="submit" style="font-size:20px;min-height:46px">확인</button></div>
+</form></dialog>
+
+<script>
+{
+const KEY='hanwoo_letters_2026';
+const PW='1234'; // 기존 과제방과 같은 선생님 비밀번호. 필요하면 바꾸세요.
+const kids=[...Array(11).keys()].map(i=>i+1).concat([...Array(14).keys()].map(i=>i+31));
+const papers=['pink','butter','mint','sky','white'];
+const paperColor={pink:'#ffe3e3',butter:'#fff3c9',mint:'#e2f3df',sky:'#e3eefc',white:'#fffdf9'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const who=v=>v==='T'?'선생님':v==='ALL'?'한우반 모두':v==='?'?'비밀 친구':v+'번';
+
+let data={letters:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.letters))data=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){return false}};
+
+let paper='pink',open=null,teacher=false;
+
+const opts=(list)=>list.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+$('to').innerHTML=opts([['','받을 사람을 골라요'],['T','선생님'],['ALL','한우반 모두'],...kids.map(k=>[k,k+'번'])]);
+$('from').innerHTML=opts([['','내 번호를 골라요'],['?','비밀로 할래요'],['T','선생님'],...kids.map(k=>[k,k+'번'])]);
+$('papers').innerHTML=papers.map(p=>`<button type="button" data-p="${p}" aria-label="${p} 편지지" aria-pressed="${p===paper}" style="background:${paperColor[p]}"></button>`).join('');
+
+const sheetText=()=>{
+ const t=$('to').value,f=$('from').value,s=$('sign').value.trim();
+ $('sheet-to').textContent=t?(t==='T'?'선생님께':t==='ALL'?'한우반 친구들에게':t+'번 친구에게'):'사랑하는 친구에게';
+ $('sheet-from').textContent=s?s+' 씀':(f?who(f)+(f==='?'?'가':'이')+' 씀':'');
+ $('count').textContent=$('body').value.length+' / 600';
+};
+['to','from','sign','body'].forEach(id=>$(id).addEventListener('input',sheetText));
+$('papers').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ paper=b.dataset.p;
+ $('papers').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ $('sheet').className='sheet p-'+paper;
+});
+
+const toast=(t)=>{$('toast').textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').textContent='',3500)};
+
+$('send').addEventListener('click',()=>{
+ const to=$('to').value,from=$('from').value,body=$('body').value.trim();
+ if(!to)return toast('받는 사람을 골라 주세요');
+ if(!from)return toast('보내는 사람을 골라 주세요');
+ if(body.length<5)return toast('조금만 더 적어 볼까요?');
+ data.letters.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,6),to,from,sign:$('sign').value.trim(),body,paper,vis:$('vis').value,at:Date.now()});
+ if(!save())toast('이 기기에 저장하지 못했어요. 브라우저 설정을 확인해 주세요');
+ const sh=$('sheet');sh.classList.add('fly');
+ setTimeout(()=>{sh.classList.remove('fly');$('body').value='';$('sign').value='';sheetText();},900);
+ toast(who(to)+(to==='T'?'께':'에게')+' 편지가 도착했어요');
+ render();
+});
+
+const card=(l)=>{
+ const d=new Date(l.at),date=(d.getMonth()+1)+'월 '+d.getDate()+'일';
+ const by=l.sign?l.sign:who(l.from);
+ return `<article class="letter" style="background:${paperColor[l.paper]||paperColor.white}">
+ <button class="del" type="button" data-del="${esc(l.id)}" aria-label="이 편지 지우기">지우기</button>
+ <div class="to">${esc(l.to==='T'?'선생님께':l.to==='ALL'?'한우반 모두에게':l.to+'번에게')}</div>
+ <div class="body">${esc(l.body)}</div>
+ <div class="meta"><span>${esc(by)}</span><span>${date}</span></div></article>`;
+};
+const sealed=(l)=>`<button class="sealed" type="button" data-open="${esc(l.id)}" style="background:${paperColor[l.paper]||paperColor.white}">
+ <svg viewBox="0 0 100 70" aria-hidden="true"><rect x="2" y="2" width="96" height="66" rx="6" fill="#fff" stroke="#e2707a" stroke-width="3"/><path d="M4 6 L50 40 L96 6" fill="none" stroke="#e2707a" stroke-width="3"/><circle cx="50" cy="40" r="9" fill="#b8475a"/></svg>
+ 봉투를 눌러 열어요</button>`;
+
+const opened=new Set();
+const renderReader=()=>{
+ if(!open){$('reader').classList.remove('on');return}
+ const list=data.letters.filter(l=>String(l.to)===String(open)).sort((a,b)=>a.at-b.at);
+ $('r-title').textContent=(open==='T'?'선생님':open==='ALL'?'한우반 모두':open+'번')+'에게 온 편지 '+list.length+'통';
+ $('letters').innerHTML=list.length?list.map(l=>l.vis==='sealed'&&!opened.has(l.id)&&!teacher?sealed(l):card(l)).join(''):'<p class="empty">아직 도착한 편지가 없어요. 첫 편지를 보내 볼까요?</p>';
+ $('reader').classList.add('on');
+};
+const render=()=>{
+ const cnt={};data.letters.forEach(l=>cnt[l.to]=(cnt[l.to]||0)+1);
+ const box=(v,label,sp)=>`<button type="button" class="box${cnt[v]?' has':''}${sp?' special':''}" data-to="${v}" data-c="${cnt[v]||0}" aria-current="${String(open)===String(v)}"><span class="slot"></span><span class="n">${label}</span><span class="c">${cnt[v]?cnt[v]+'통':'비어 있어요'}</span></button>`;
+ $('boxes').innerHTML=box('ALL','모두',1)+box('T','선생님',1)+kids.map(k=>box(k,k)).join('');
+ $('s-total').textContent=data.letters.length;
+ $('s-kids').textContent=kids.filter(k=>cnt[k]).length;
+ renderReader();
+};
+
+$('boxes').addEventListener('click',e=>{
+ const b=e.target.closest('.box');if(!b)return;
+ open=b.dataset.to==='ALL'||b.dataset.to==='T'?b.dataset.to:Number(b.dataset.to);
+ render();$('reader').scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('letters').addEventListener('click',e=>{
+ const o=e.target.closest('[data-open]');if(o){opened.add(o.dataset.open);renderReader();return}
+ const d=e.target.closest('[data-del]');
+ if(d)ask('편지를 지울까요?','지운 편지는 되돌릴 수 없어요.',{},()=>{data.letters=data.letters.filter(l=>l.id!==d.dataset.del);save();render()});
+});
+$('close').addEventListener('click',()=>{open=null;render()});
+$('print').addEventListener('click',()=>{teacher||data.letters.forEach(l=>{if(String(l.to)===String(open))opened.add(l.id)});renderReader();try{window.print()}catch(e){}});
+
+/* 대화상자 */
+const dlg=$('dlg');let onOk=null;
+function ask(title,text,o,cb){
+ $('d-title').textContent=title;$('d-text').textContent=text;
+ $('d-pw').style.display=o.pw?'block':'none';$('d-pw').value='';
+ $('d-code').style.display=o.code!==undefined?'block':'none';$('d-code').value=o.code||'';$('d-code').readOnly=!!o.ro;
+ onOk=cb;
+ if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
+ setTimeout(()=>(o.pw?$('d-pw'):$('d-ok')).focus(),30);
+}
+$('d-no').addEventListener('click',()=>dlg.close());
+$('dlg-form').addEventListener('submit',e=>{e.preventDefault();const cb=onOk;dlg.close();cb&&cb();});
+
+$('lock').addEventListener('click',()=>{
+ if(teacher){teacher=false;document.body.classList.remove('teacher');$('lock').textContent='선생님 모드';render();return}
+ ask('선생님 모드','비밀번호를 입력하면 편지를 지우거나 백업할 수 있어요. 봉투 편지도 모두 열려 보여요.',{pw:1},()=>{
+  if($('d-pw').value===PW){teacher=true;document.body.classList.add('teacher');$('lock').textContent='선생님 모드 끄기';render()}
+  else setTimeout(()=>ask('비밀번호가 달라요','다시 시도해 주세요.',{},null),50);
+ });
+});
+$('export').addEventListener('click',()=>{
+ const t=JSON.stringify(data);
+ ask('편지 백업','아래 글자를 모두 복사해 메모장 등에 저장해 두세요. 다른 기기에서 "백업 불러오기"에 붙여넣으면 편지가 옮겨져요.',{code:t,ro:1},null);
+ try{navigator.clipboard.writeText(t).then(()=>$('d-text').textContent='복사했어요. 메모장 등에 붙여넣어 저장해 두세요.',()=>{})}catch(e){}
+});
+$('import').addEventListener('click',()=>{
+ ask('백업 불러오기','백업해 둔 글자를 붙여넣으면 지금 편지에 더해져요. 같은 편지는 한 번만 들어가요.',{code:''},()=>{
+  try{const s=JSON.parse($('d-code').value);const have=new Set(data.letters.map(l=>l.id));
+   const add=(s.letters||[]).filter(l=>l&&l.id&&l.body&&!have.has(l.id));data.letters.push(...add);save();render();
+   setTimeout(()=>ask('불러왔어요',add.length+'통의 편지를 더했어요.',{},null),50);
+  }catch(e){setTimeout(()=>ask('불러오지 못했어요','붙여넣은 글자가 백업 형식이 아니에요.',{},null),50)}
+ });
+});
+$('reset').addEventListener('click',()=>ask('모든 편지를 지울까요?','이 기기의 편지가 전부 지워지고 되돌릴 수 없어요. 먼저 백업을 권해요.',{},()=>{data.letters=[];save();open=null;render()}));
+
+sheetText();render();
+}
+</script>
+</body>
+</html>
